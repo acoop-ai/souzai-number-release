@@ -1,5 +1,5 @@
-/* >>> mitsubachi 0.3.1・正の印 90ba258c78c4・mitsubachi.js の写し（_共通\ミツバチ から make_copies.py が書く・手で直さない） <<< */
-/* ミツバチの共通部品 0.3.1（段0・2026-11-24／0.3.0＝待ちのハチが 8 の字に飛ぶ・0.3.1＝8 の字で奥へ行って手前へ戻る・2026-11-25）— 正はこのファイル（Desktop\ClaudeCode\_共通\ミツバチ\mitsubachi.js）
+/* >>> mitsubachi 0.3.2・正の印 b098884ed5e0・mitsubachi.js の写し（_共通\ミツバチ から make_copies.py が書く・手で直さない） <<< */
+/* ミツバチの共通部品 0.3.2（段0・2026-11-24／0.3.0＝待ちのハチが 8 の字に飛ぶ・0.3.1＝8 の字で奥へ行って手前へ戻る・2026-11-25／0.3.2＝待ち・エラーのカードを置いた場所の真ん中に・2026-12-03）— 正はこのファイル（Desktop\ClaudeCode\_共通\ミツバチ\mitsubachi.js）
    - 各システムは版を作るときに make_copies.py で写す（手で直さない・動いている最中に読みに行かない）。写しが正と同じかは check_copies.py で数える。
    - 絵は2案だけ: B もふはち（既定）・C むぎわらはち。使う人が選ぶ（setStyle・ブラウザに覚える。覚えられない端末でも B で動く）。
    - 画像ファイル・外の読み込みなし（通信が切れても絵は崩れない）。絵は部品の中で SVG の字を組む。外から来た値は絵に入れない（案・角度・大きさは決まった物だけ受ける）。
@@ -8,10 +8,12 @@
    - 待ちのハチは、横長の 8 の字（ミツバチの 8 の字ダンスの形）を 1 周 3.6 秒で飛ぶ。進む方へ向き（左へ進むときは左右を返す）、羽ばたきは2枚の絵の切り替え（0.3.0）。
      0.3.1: モックと同じく、右の輪で奥へ行き（小さく・少し淡く・影は小さく奥へ）、左の輪で手前へ戻る（大きく・はっきり・影は大きく手前へ）。大きさ 0.70〜1.15 倍。
    - 待ちは delay（既定 0.3 秒）までに終われば何も作らない＝速い操作には一切の重さが乗らない。
+   - 置き場（0.3.2）: 待ち・エラーのカードは、置いた場所の真ん中に寄せる箱（.mb-place）の中に置く（既定 place: 'center'）。行の中の札は place: 'inline'。
+     前は各システムが置き場を作っていて、入れるたびに当て忘れ、左上に出た（番号表 0.2.8・部門損益 12-01a）。
    - 質感のフィルタ・鉛筆の線は既定で外す（重さを測って決めた: 提案書 V1「6 速さと守り」）。 */
 (function (G) {
   'use strict';
-  var VERSION = '0.3.1';
+  var VERSION = '0.3.2';
   var CHEEK = '#F08A78', DARK = '#2A170A';
   var own = function (o, k) { return typeof k === 'string' && Object.prototype.hasOwnProperty.call(o, k); };
   var STYLES = {
@@ -284,14 +286,36 @@
   }
   function inLive(host) { for (var n = host; n && n.getAttribute; n = n.parentNode) if (n.getAttribute('aria-live') || n.getAttribute('role') === 'status' || n.getAttribute('role') === 'alert') return true; return false; }
 
+  /* 置き場（0.3.2・2026-12-03）: 待ち・エラーのカードを、置いた場所（host）の真ん中に寄せる箱。
+     前は各システムが自分で作っていて（番号表の .wait-place・部門損益の placeIn_）、入れるたびに当て忘れ、左上に出た（2026-11-25・2026-12-02 PO「真ん中ではなく左上に寄ってでますね」）。
+     place: 'center'（既定）＝host の中に箱（.mb-place）を作り、その真ん中にカードを置く。箱はカードを出す時に作り（すぐ終わる待ちでは何も作らない）、end() で消す。
+       箱の大きさは mitsubachi.css（幅は host いっぱい・高さは host の高さ、無ければ --mb-place-min＝既定 280px）。
+       幕（position: fixed で中身を真ん中に寄せる覆い）の中では、幕がもう真ん中に寄せているので、箱は形を持たない（.mb-place-layer＝display: contents・0.3.1 と同じ見え方）。
+     place: 'inline'＝行の中の札（段の頭など）。箱を作らず host にそのまま置く（0.3.1 と同じ）。決まった2つの値だけ受ける（ほかの値は center） */
+  function inLayer(host) {
+    if (typeof G.getComputedStyle !== 'function') return false;
+    for (var n = host; n && n.nodeType === 1 && n !== document.body && n !== document.documentElement; n = n.parentNode) {
+      var cs = G.getComputedStyle(n);
+      if (cs && cs.position === 'fixed') return cs.alignItems === 'center';   // いちばん近い固定の箱が、中身を真ん中に寄せる幕か（固定の本文の枠なら、箱を作る）
+    }
+    return false;
+  }
+  function placeIn(host, o) {
+    if (o.place === 'inline') return host;
+    var p = E('div', 'mb-place' + (inLayer(host) ? ' mb-place-layer' : ''));
+    host.appendChild(p);
+    return p;
+  }
+
   /* 待ち（画面ぜんたいが待つ幕の中のカード）。字が先・蜂は横に添える。
      delay（既定 300ms）までに end() されたら、何も作らない。slowMs（既定 8 秒）で sub に「時間がかかっています」。
      30 秒で止めて理由と「もう一度」を出すのは、呼ぶ側（通信を打ち切る側）が error() で出す。
-     o: {text, sub, delay, slowMs, slowText, onShown(box), comb:true（本当の進み具合があるときだけ）, style:'B'|'C'（この1枚だけ案を決める・見本など。省けば選んだ案）}
-     返す値 h: end()・stage(字)＝段の字を替えて 8 秒を数え直す・progress(0〜1)・built（作ったか） */
+     o: {text, sub, delay, slowMs, slowText, onShown(box), comb:true（本当の進み具合があるときだけ）, style:'B'|'C'（この1枚だけ案を決める・見本など。省けば選んだ案）,
+        place:'center'（既定・置いた場所の真ん中）|'inline'（行の中の札）}
+     返す値 h: end()＝カードと置き場の箱を消す・stage(字)＝段の字を替えて 8 秒を数え直す・progress(0〜1)・built（作ったか） */
   function wait(host, o) {
     o = o || {};
-    var h = { ended: false, built: false, box: null, anims: [], timers: [], start: null, still: null, style: own(STYLES, o.style) ? o.style : null };
+    var h = { ended: false, built: false, box: null, place: null, anims: [], timers: [], start: null, still: null, style: own(STYLES, o.style) ? o.style : null };
     var delay = o.delay == null ? 300 : Math.max(0, +o.delay || 0);
     var slowMs = o.slowMs == null ? 8000 : +o.slowMs;
     function slowLater() {
@@ -305,7 +329,8 @@
       var tx = box.appendChild(E('div', 'mb-wtxt'));
       h.cap = tx.appendChild(E('div', 'mb-cap', o.text || '読み込んでいます…'));
       h.sub = tx.appendChild(E('div', 'mb-sub', o.sub || ''));
-      host.appendChild(box);
+      h.place = placeIn(host, o);
+      h.place.appendChild(box);
       h.built = true;
       h.motion(motionOn());
       live.push(h);
@@ -331,6 +356,7 @@
       h.ended = true; h.timers.forEach(clearTimeout); h.timers = [];
       h.anims.forEach(function (a) { try { a.cancel(); } catch (e) { } }); h.anims = [];
       if (h.box && h.box.parentNode) h.box.parentNode.removeChild(h.box);
+      if (h.place && h.place !== host && h.place.parentNode) h.place.parentNode.removeChild(h.place);   // 置き場の箱も消す（空の場所を残さない）
       forget(h);
     };
     if (delay > 0) h.timers.push(setTimeout(build, delay)); else build();
@@ -433,7 +459,8 @@
   }
 
   /* エラー（やり直せば直るものだけ＝通信・混雑・30 秒。入力の誤り・権限・保存できていない、には使わない）
-     o: {title, text, retryLabel, onRetry(box), closeLabel, onClose(box), size, style}。押した釦はすぐ薄くする（二度押しで2回呼ばない） */
+     o: {title, text, retryLabel, onRetry(box), closeLabel, onClose(box), size, style, place:'center'（既定）|'inline'}。押した釦はすぐ薄くする（二度押しで2回呼ばない）。
+     置き場の箱は、カード（返す値の box）を外せば見えなくなる（.mb-place:empty）。host を空にすれば一緒に消える */
   function error(host, o) {
     o = o || {};
     var box = E('div', 'mb-err');
@@ -453,7 +480,7 @@
     if (typeof o.onRetry === 'function') add(o.retryLabel || 'もう一度ためす', 'mb-btn', o.onRetry);
     if (typeof o.onClose === 'function') add(o.closeLabel || '閉じる', 'mb-btn mb-btn-ghost', o.onClose);
     if (btns.length) tx.appendChild(acts);
-    host.appendChild(box);
+    placeIn(host, o).appendChild(box);
     return box;
   }
   /* 空（まだ何も無い）。動かさない。次の一手の釦を添える。o: {title, text, actionLabel, onAction, size, style} */

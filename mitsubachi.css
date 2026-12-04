@@ -1,5 +1,5 @@
-/* >>> mitsubachi 0.3.1・正の印 90ba258c78c4・mitsubachi.css の写し（_共通\ミツバチ から make_copies.py が書く・手で直さない） <<< */
-/* ミツバチの共通部品の見た目 0.3.1（段0・2026-11-24／0.3.0＝待ちのハチが 8 の字に飛ぶ・0.3.1＝8 の字で奥へ行って手前へ戻る・2026-11-25）— 正はこのファイル（Desktop\ClaudeCode\_共通\ミツバチ\mitsubachi.css）。写しは make_copies.py が作る・手で直さない。
+/* >>> mitsubachi 0.3.2・正の印 b098884ed5e0・mitsubachi.css の写し（_共通\ミツバチ から make_copies.py が書く・手で直さない） <<< */
+/* ミツバチの共通部品の見た目 0.3.2（段0・2026-11-24／0.3.0＝待ちのハチが 8 の字に飛ぶ・0.3.1＝8 の字で奥へ行って手前へ戻る・2026-11-25／0.3.2＝置き場 .mb-place・2026-12-03）— 正はこのファイル（Desktop\ClaudeCode\_共通\ミツバチ\mitsubachi.css）。写しは make_copies.py が作る・手で直さない。
    色は画面（ホスト）の言葉を借りる: --mb-surface・--mb-ink・--mb-muted・--mb-line・--mb-btn-bg・--mb-btn-ink・--mb-btn-edge。無ければ下の既定（はちみつの黄）。
    蜂の絵の色（はちみつの黄・こげ茶の線）は全システムで同じ。字体は画面の物（外から読む字体は使わない）。 */
 .mb-wait, .mb-err, .mb-empty, .mb-done, .mb-pick {
@@ -13,6 +13,17 @@
 .mb-s64 { width: 64px; height: 64px; } .mb-s96 { width: 96px; height: 96px; } .mb-s128 { width: 128px; height: 128px; }
 /* 濃い色の帯の上では、クリーム色の丸を敷く（線の色が地に沈まない） */
 .mb-halo { border-radius: 50%; background: #fff6dc; box-shadow: 0 0 0 2px rgba(255, 246, 220, .6); padding: 2px; box-sizing: content-box; }
+
+/* ---------- 置き場（0.3.2）: 待ち・エラーのカードを、置いた場所の真ん中に寄せる箱（mitsubachi.js が作って消す） ----------
+   幅は置いた場所（host）いっぱい。高さは host に高さがあれば host いっぱい・無ければ --mb-place-min（既定 280px）。
+   画面ぜんたいの待ちを本文の場所に出すなど、もっと高い所は、host（か、その上の箱）に --mb-place-min を書く（例: min(60vh, 520px)）。
+   幕（position: fixed で中身を真ん中に寄せる覆い）の中では形を持たない（.mb-place-layer）＝幕のカードの見た目のまま。カードが外れた箱は見えない（:empty） */
+.mb-place { display: flex; align-items: center; justify-content: center; box-sizing: border-box; flex: 1 1 auto; width: 100%; height: 100%;
+  min-height: var(--mb-place-min, 280px); padding: 16px; }
+.mb-place-layer { display: contents; }
+.mb-place:empty { display: none; }
+.mb-place:not(.mb-place-layer) > .mb-wait, .mb-place:not(.mb-place-layer) > .mb-err { text-align: left; background: var(--mb-s); border: 1px solid var(--mb-l);
+  border-radius: 12px; box-shadow: 0 4px 12px rgba(0, 0, 0, .08); max-width: min(560px, 100%); box-sizing: border-box; }
 
 /* ---------- 待ち（字が先・蜂は横に添える） ---------- */
 .mb-wait { display: flex; align-items: center; gap: 10px; padding: 6px 16px 6px 6px; }

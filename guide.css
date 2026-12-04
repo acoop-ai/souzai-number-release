@@ -6,8 +6,9 @@
 .guide-for .gfor:hover { background: rgba(255, 255, 255, .18); }
 .guide-for .gfor.is-on { background: #fff; color: var(--brand); }
 @media print { .guide-for { display: none; } }
-.guide-status { padding: 16px; margin: 0; --mb-surface: #fff; --mb-ink: var(--ink); --mb-muted: var(--ink2); --mb-line: var(--line2); --mb-btn-bg: var(--brand); --mb-btn-ink: #fff; --mb-btn-edge: var(--brand); }
-/* 待ち・つながらないとき（ハチの部品）: 本文の場所の真ん中にカード（0.2.8: 前は本文の頭の左上に出ていた。置き方は styles.css の .wait-place＝ハチの見本と同じ） */
+.guide-status { box-sizing: border-box; min-height: 100%; display: flex; flex-direction: column; padding: 16px; margin: 0; --mb-surface: #fff; --mb-ink: var(--ink); --mb-muted: var(--ink2); --mb-line: var(--line2); --mb-btn-bg: var(--brand); --mb-btn-ink: #fff; --mb-btn-edge: var(--brand); }
+/* 0.2.10: #guide-status は本文の場所の高さいっぱい。待ち・つながらないときのカードは、部品の置き場（mitsubachi 0.3.2）がこの真ん中に置く。字だけの知らせも真ん中に（0.2.9 と同じ見え方） */
+.guide-status > .gs-text { margin: auto; text-align: center; }
 /* 待つ間のハチの絵の節: 選ぶ所（もふ／むぎわら） */
 .gbee { margin: 4px 0 12px; --mb-ink: var(--ink); --mb-line: var(--line2); }
 .gbee + .gflow { margin-top: 18px; } /* 0.2.9: ハチの見本の開き方と進め方の流れ */

@@ -237,21 +237,22 @@
   function setTocGap() { document.documentElement.style.setProperty('--gtoc-h', topGap() + 'px'); }
   window.addEventListener('resize', setTocGap, { passive: true });
   function session() { try { const o = JSON.parse(localStorage.getItem('souzai-number-session-v1') || 'null'); return o && o.t && Date.now() < o.e ? o.t : ''; } catch { return ''; } }
-  function askLogin(msg) { status.replaceChildren(document.createTextNode(msg + ' '), Object.assign(el('a', '', '画面でログインする'), { href: 'index.html' })); }
+  const say = (...nodes) => { const p = el('p', 'gs-text'); p.append(...nodes); status.replaceChildren(p); }; // 字だけの知らせ（真ん中に・guide.css の .gs-text）
+  function askLogin(msg) { say(msg + ' ', Object.assign(el('a', '', '画面でログインする'), { href: 'index.html' })); }
   // 待ち（0.3 秒を超えたらハチと字・8 秒で「時間がかかっています」）・30 秒で止める・通信や混雑はハチの困り顔と「もう一度」（0.2.7・番号表の画面と同じ決まり）
-  //   置き場は本文の場所の真ん中（#guide-status は .wait-place＝styles.css。0.2.8: 前は本文の頭の普通の箱に左寄せのカードを入れていて、左上に出た）
+  //   置き場は本文の場所の真ん中（0.2.10: 真ん中に寄せる箱は部品 0.3.2 が #guide-status の中に作る。#guide-status は本文の高さいっぱい＝guide.css）
   const GIVEUP_MS = 30000;
   function retryCard(msg) {
     status.replaceChildren();
-    if (!MB) { status.textContent = msg + '開き直してください。'; return; }
+    if (!MB) { say(msg + '開き直してください。'); return; }
     MB.error(status, { title: '利用ガイドを読み込めませんでした', text: msg, retryLabel: 'もう一度', onRetry: () => { status.replaceChildren(); start(); }, size: 's64' });
   }
   async function start() {
-    if (!OK) { status.textContent = '窓口の設定が終わると、ガイドを表示します。'; return; }
+    if (!OK) { say('窓口の設定が終わると、ガイドを表示します。'); return; }
     const s = session(); if (!s) { askLogin('ログインすると、ガイドを表示します。'); return; }
     status.replaceChildren(); status.hidden = false;
     const wait = MB ? MB.wait(status, { text: '利用ガイドを読み込んでいます…' }) : null;
-    if (!wait) status.textContent = '読み込んでいます…';
+    if (!wait) say('読み込んでいます…');
     const ctl = typeof AbortController === 'function' ? new AbortController() : null; let gaveUp = false;
     const timer = ctl ? window.setTimeout(() => { gaveUp = true; ctl.abort(); }, GIVEUP_MS) : 0;
     let out = null;
@@ -268,7 +269,7 @@
     if (!out || out.ok !== true) { if (out && out.code === 'BUSY') { retryCard(String(out.message || '混み合っています。')); return; } askLogin(out && out.message ? out.message : '読めませんでした。'); return; }
     const d = out.data || {};
     guides = (Array.isArray(d.guides) ? d.guides : []).filter((g) => g && FOR_KEYS.indexOf(g.key) >= 0 && typeof g.label === 'string');
-    if (!guides.length) { status.textContent = '読めませんでした。開き直してください。'; return; }
+    if (!guides.length) { say('読めませんでした。開き直してください。'); return; }
     show(wantFor() || guides[0].key);
   }
   window.addEventListener('DOMContentLoaded', start);

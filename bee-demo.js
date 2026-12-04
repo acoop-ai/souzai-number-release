@@ -40,7 +40,7 @@
       play(st, next) { const sg = stage(''); const p = el('section', 'empty-panel'); sg.append(p); App.fillEmpty(p, NO_MONTH_TEXT, next, next, st); return () => sg.remove(); } },
     { key: 'guide', name: '利用ガイドを開くとき', when: '右上の「？ 利用ガイド」を開いて 0.3 秒より長くかかったとき、本文の場所の真ん中に出ます。',
       note: '',
-      play(st) { const sg = stage('is-guide'); const place = el('div', 'wait-place'); place.setAttribute('role', 'status'); sg.append(place); const h = MB.wait(place, { text: GUIDE_TEXT, style: st }); return () => { h.end(); sg.remove(); }; } }
+      play(st) { const sg = stage('is-guide'); const h = MB.wait(sg, { text: GUIDE_TEXT, style: st }); return () => { h.end(); sg.remove(); }; } } // 0.2.10: 真ん中に寄せる箱は部品（0.3.2）が作る
   ];
   const STEPS = [];
   ['B', 'C'].forEach((st) => SCENES.forEach((sc) => STEPS.push({ st, sc })));

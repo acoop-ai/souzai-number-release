@@ -106,10 +106,6 @@ tr.lr.is-undone > td { animation: undo-flash 1.4s ease-out; }
 .bee-pick { border-top: 1px dashed var(--line2); margin: 4px 0; padding: 6px 4px 4px; --mb-ink: var(--ink); --mb-line: var(--line2); }
 .bee-pick .pop-note { margin: 0 6px 6px; }
 .bee-pick .mb-pick { padding: 0 6px; flex-wrap: nowrap; white-space: nowrap; } /* もふ・むぎわらを1行に（メニューの幅は中身に合わせて広がる） */
-/* 待ちのカードを、待っている所（本文の場所）の真ん中に（0.2.8: 利用ガイドを開くときのハチが左上に出ていた）。利用ガイドの「読み込み中」の欄とハチの見本で使う */
-.wait-place { flex: 1; min-height: 100%; display: flex; align-items: center; justify-content: center; padding: 16px; text-align: center;
-  --mb-surface: #fff; --mb-ink: var(--ink); --mb-muted: var(--ink2); --mb-line: var(--line2); --mb-btn-bg: var(--brand); --mb-btn-ink: #fff; --mb-btn-edge: var(--brand); }
-.wait-place .mb-wait, .wait-place .mb-err { text-align: left; background: #fff; border: 1px solid var(--line2); border-radius: 12px; box-shadow: 0 4px 12px rgba(0, 0, 0, .08); max-width: min(560px, 100%); }
 /* ハチの見本（0.2.8・0.2.9 で自分のペースで見る形に）: 上の帯と同じ所に見本の帯（← 元の画面へ戻る）・左に場面の一覧（12）・場面の上に進める釦と説明（大きめ）。
    本物の幕（#progress）は、見本の間だけ場面の置き場（一覧の右・説明の下）に収める（bee-demo.js が上と左を決める）。本物のカードはそのまま使う */
 .bee-demo-bar { position: fixed; top: 0; left: 0; right: 0; z-index: 97; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 6px 12px; min-height: 44px; background: #2b2418; color: #fff; } /* 左右の余白と高さは上の帯と同じ（← 元の画面へ戻る が ← 戻る と同じ所に来る。高さは bee-demo.js が上の帯に合わせる） */
@@ -142,7 +138,8 @@ tr.lr.is-undone > td { animation: undo-flash 1.4s ease-out; }
 .bee-demo-cap .bd-still { margin: 0; font-size: 14px; font-weight: 700; }
 .bee-demo-shield { position: fixed; inset: 0; z-index: 89; background: transparent; }
 .bee-demo-stage { position: fixed; left: 0; right: 0; bottom: 0; z-index: 91; background: var(--bg); overflow: auto; }
-.bee-demo-stage.is-guide { background: #fff; display: flex; flex-direction: column; }
+.bee-demo-stage.is-guide { background: #fff; display: flex; flex-direction: column; /* 利用ガイドを開くとき: カードは部品の置き場（0.3.2）が場面の真ん中に置く。色は画面の言葉 */
+  --mb-surface: #fff; --mb-ink: var(--ink); --mb-muted: var(--ink2); --mb-line: var(--line2); --mb-btn-bg: var(--brand); --mb-btn-ink: #fff; --mb-btn-edge: var(--brand); }
 /* メニューの入口（ハチの絵を選ぶ所の下） */
 .bee-pick .bee-demo-open { display: block; width: 100%; text-align: left; background: none; border: 0; padding: 7px 10px; margin-top: 4px; border-radius: 6px; }
 .bee-pick .bee-demo-open:hover { background: #eef2f7; }
