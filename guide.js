@@ -37,7 +37,8 @@
     'flow-excel': { kind: 'flow', ui: [['btn', 'Excel'], ['file', '商品呼出番号表_2026年10月.xlsx'], ['sheets', ''], ['paper', '']] },
     'cards-save': { kind: 'cards', ui: [['save', '✓ 自動保存'], ['saving', '保存中…'], ['saveerr', '⚠ 保存できていません（自動で送り直します）']] },
     'forms': { kind: 'forms', rows: FORM_ROWS },
-    'forms-sheet': { kind: 'forms', rows: FORM_ROWS.slice(0, 5), sheetOnly: true } // 店舗主任向け: 店は一覧を見ないので、番号表・Excel の見え方だけ
+    'forms-sheet': { kind: 'forms', rows: FORM_ROWS.slice(0, 5), sheetOnly: true }, // 店舗主任向け: 店は一覧を見ないので、番号表・Excel の見え方だけ
+    'flow-bee': { kind: 'flow', ui: [['quiet', 'アカウント ▾'], ['btn', 'ハチの見本を見る'], ['btn', '◀ 前へ ｜ 次へ ▶'], ['quiet', '← 元の画面へ戻る']] } // 待つ間のハチの絵: 見本の開き方と進め方（0.2.9）
   };
   function figOf(name) {
     if (own(FIGS, name)) return FIGS[name];
@@ -194,26 +195,13 @@
     toc.replaceChildren(); document.getElementById('guide-content').replaceChildren(); pinned = ''; scroller.scrollTop = 0;
     render(g);
   }
-  // 待つ間のハチの絵（0.2.7）: 画面の部品（mitsubachi.js）の説明と選ぶ所。本文の原本は窓口だが、この節は公開の画面にある部品そのものの説明（内部の手順は無い）なので、
-  //   窓口を貼り直さずに画面の側に置く（次に窓口を直す版で getGuide_ へ移す）。部品が読めない端末では節ごと出さない
+  // 待つ間のハチの絵（節 bee）: 言葉は窓口が返す（0.2.12 から）。画面の側は、絵を選ぶ所（部品 mitsubachi.js）と図 flow-bee だけ。部品が読めない端末では節ごと出さない
   const MB = window.Mitsubachi || null;
-  const BEE_SECTION = { id: 'bee', title: '待つ間のハチの絵', items: [ // 文は 200 字まで（screen_guide.js が数える）
-    'ハチは 0.3 秒より長い待ちで、出るたびに、8 の字に飛ぶ〈半分〉・花の蜜を吸う〈2 割〉・はちみつを運ぶ〈2 割〉・お昼寝〈1 割〉のどれか。つながらないと困り顔。',
-    '絵は もふ／むぎわら から選べます（右上の ▾ でも）。',
-    '選んだ絵はこの PC に覚えます（店の PC はみんなで使うので、全員に効きます）。',
-    '見本は「次へ ▶」か左の一覧で進めます。',
-    '「アニメーション効果」がオフだと止まって見えます。'
-  ] };
-  // 0.2.9: ハチの見本の開き方と進め方（図が先・文は短く）
-  const BEE_FLOW = { kind: 'flow', ui: [['quiet', 'アカウント ▾'], ['btn', 'ハチの見本を見る'], ['btn', '◀ 前へ ｜ 次へ ▶'], ['quiet', '← 元の画面へ戻る']] };
-  const BEE_STEPS = [{ h: '右上の ▾', t: 'メニューを開く' }, { h: '「ハチの見本を見る」', t: '1 / 12 の場面が出て止まる' }, { h: '「次へ ▶」で1場面ずつ', t: 'キーの → ←・左の一覧からも' }, { h: '「← 元の画面へ戻る」', t: 'Esc でも・元の画面のまま' }];
   function beeFig() { const box = el('div', 'gbee'); MB.picker(box, { label: '待つ間のハチの絵を選ぶ' }); return box; }
   const CREDIT = '生成物の作成にAIを利用しています。'; // 社内の生成AI利用ガイドライン 6.(4) の明示。ガイドのいちばん最後に小さく1行（字と置き場はハブ 50_operations\rule_genai_label_on_outputs.md・PO 2026-11-25）
   function render(g) {
     document.title = String(g.title || document.title);
-    const sections = Array.isArray(g.sections) ? g.sections.slice() : [];
-    if (IS_DEV) sections.unshift({ id: 'proto', title: 'この試作について', items: ['この試作は手元だけで動いていて、本物のシートには書きません。', '右上のメニューの「見本をはじめの形に戻す」で、はじめの形に戻ります。'] });
-    if (MB) sections.push(BEE_SECTION);
+    const sections = (Array.isArray(g.sections) ? g.sections : []).filter((s) => s && (s.id !== 'bee' || MB));
     const box = document.getElementById('guide-content');
     sections.forEach((s, si) => {
       const id = String(s.id || '').replace(/[^a-z0-9-]/gi, ''); if (!id) return;
@@ -221,8 +209,8 @@
       // 0.2.9: 最初の画面の2節は、すぐ描く（content-visibility の仮の高さのまま測られて、1枚目の図が下へずれて見えることがあった＝ガイドを切り替えた直後）
       const sec = el('section', 'guide-section' + (si < 2 ? ' is-first' : '')); sec.id = 'g-' + id; sec.append(el('h2', '', s.title));
       const steps = stepsOf(s.steps), fig = figOf(s.fig);
-      if (s === BEE_SECTION) sec.append(beeFig(), flowFig(BEE_FLOW, BEE_STEPS));
-      else if (fig && (fig.kind === 'flow' || fig.kind === 'cards')) sec.append(flowFig(fig, steps));
+      if (id === 'bee') sec.append(beeFig());
+      if (fig && (fig.kind === 'flow' || fig.kind === 'cards')) sec.append(flowFig(fig, steps));
       else if (fig && fig.kind === 'forms') { sec.append(formsFig(fig)); if (steps.length) sec.append(stepList(steps)); }
       else if (fig && fig.kind === 'shot') { const pair = el('div', 'gpair' + (fig.w <= 640 || (fig.w <= 1000 && fig.w / fig.h < 1.6) ? ' is-side' : '')); pair.append(shotFig(fig)); if (steps.length) pair.append(stepList(steps)); sec.append(pair); linkHot(sec); }
       else if (steps.length) sec.append(stepList(steps));
