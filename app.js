@@ -1,15 +1,17 @@
 (() => {
   'use strict';
-  // 商品呼出番号表の画面の土台（版 souzai-number-api-0.2.12・窓口も 0.2.12）。通信・ログイン・保存の列・待ちの印・上の帯・Excel。一覧は view-list.js・見本は view-sheet.js・記録と設定は view-more.js。
+  // 商品呼出番号表の画面の土台（版 souzai-number-api-0.2.13・窓口も 0.2.13）。通信・ログイン・保存の列・待ちの印・上の帯・Excel。一覧は view-list.js・見本は view-sheet.js・記録と設定は view-more.js。
   // 業務データ・アカウント表・鍵は置かない。だれか・何ができるかは、毎回 窓口が決める。原価は本部の人が開くとき（たたんでいなければ）・「原価を表示」・Excel のときだけ受け取り、端末に残さない。見るだけの人には窓口が返さない。
   // 信頼境界: 窓口から届く文字（商品名など）は、人が打った文字。画面に出すときは textContent か esc() を通す。
-  const APP_VERSION = 'souzai-number-api-0.2.12';
+  const APP_VERSION = 'souzai-number-api-0.2.13';
   const CONFIG = window.APP_CONFIG || {};
   const IS_DEV = CONFIG.dev === true && /^(127\.0\.0\.1|localhost)$/.test(location.hostname);
   const GAS_URL = String(CONFIG.gasUrl || '');
   const GAS_URL_OK = /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(GAS_URL) || (IS_DEV && GAS_URL === '/__gas');
   const REDIRECT_URI = String(CONFIG.oauthRedirectUri || '');
   const SESSION_KEY = 'souzai-number-session-v1';
+  const GUIDE_IMG_CACHE = 'souzai-number-guide-img-v1'; // 利用ガイドの写真の覚え（guide.js の IMG_CACHE と同じ名前）。ログアウト・札の期限切れ・取り消しで消す（0.2.13）
+  const GUIDE_IMG_MARK = 'souzai-number-gimg-e';        // 写真を覚えた札の期限の時刻（guide.js の IMG_MARK と同じ名前・札そのものではない）。覚えと一緒に消す
   const VIEW_KEY = 'souzai-number-view-v1';
   const PREF_KEY = 'souzai-number-pref-v1'; // アカウントごとの好み（原価をたたむ・見るだけか）。読めないときは表示
   const SESSION_MSG = 'ログインの期限が切れました。もう一度ログインしてください。';
@@ -157,7 +159,8 @@
   }
   function readSession() { try { const o = JSON.parse(store()?.getItem(SESSION_KEY) || 'null'); if (!o || typeof o.t !== 'string' || !o.e || Date.now() > o.e - 60000) return null; return { t: o.t, e: Number(o.e) }; } catch { return null; } }
   function saveSession(v) { state.session = v; try { store()?.setItem(SESSION_KEY, JSON.stringify(v)); } catch {} }
-  function clearSession() { state.session = null; try { store()?.removeItem(SESSION_KEY); } catch {} }
+  function clearSession() { state.session = null; try { store()?.removeItem(SESSION_KEY); } catch {} dropGuideImages(); }
+  function dropGuideImages() { try { store()?.removeItem(GUIDE_IMG_MARK); if (window.isSecureContext && window.caches) window.caches.delete(GUIDE_IMG_CACHE).catch(() => {}); } catch { /* 覚えが無い端末 */ } }
 
   // ------------------------------------------------------------ 保存の列（0.7 秒のまとめ＋1本ずつ＋同じ操作番号は1回＋楽観更新）
   const save = { pending: new Map(), before: new Map(), label: '直す', timer: 0, running: 0, chain: Promise.resolve(), failed: false, lastAt: '' };
@@ -855,6 +858,7 @@
     if (redirect && redirect.accessToken) { await finishLogin(redirect.accessToken); return; }
     state.session = readSession();
     if (state.session) { await openSaved(); return; }
+    dropGuideImages(); // 札の期限が切れていた＝利用ガイドの写真の覚えも消す
     showLogin('');
     if (redirect && redirect.error) setLoginHelp(HELP[redirect.error] || HELP.unknown);
   }
