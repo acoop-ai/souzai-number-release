@@ -37,6 +37,16 @@
 .gshot-scroll { overflow-x: auto; padding: 14px; background: #eef1f5; border-radius: 10px; }
 .gshot-frame { position: relative; width: 100%; max-width: var(--gw, 100%); margin: 0 auto; container-type: inline-size; }
 .gshot-frame img { display: block; width: 100%; height: auto; border: 1px solid var(--line2); border-radius: 4px; background: #fff; box-shadow: 0 2px 8px rgba(0, 0, 0, .12); }
+/* 0.2.13: 写真は窓口から後で届く。届くまでの仮の枠（写真と同じ大きさと縁＝届いても下の字がずれない）と、その中の待つハチ（低い枠では字を出さず小さく）。
+   丸と枠は写真が出てから。読めないときは枠を中身の高さにして、困り顔と「もう一度」 */
+.gshot-ph { position: relative; display: block; width: 100%; border: 1px solid var(--line2); border-radius: 4px; background: #fff; box-shadow: 0 2px 8px rgba(0, 0, 0, .12); container-type: size; overflow: hidden; }
+.gshot-ph > .gwait { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+@container (max-height: 110px) { .gwait .mb-wait .mb-wtxt { display: none; } .gwait .mb-wait { padding: 0; transform: scale(.75); } }
+@container (max-height: 70px) { .gwait .mb-wait { transform: scale(.5); } }
+@container (max-height: 45px) { .gwait .mb-wait { transform: scale(.28); } }
+@container (max-height: 28px) { .gwait .mb-wait { transform: scale(.13); } }
+.gshot-frame.is-err .gshot-ph { container-type: normal; overflow: visible; }
+.gshot-frame.is-err .gshot-ph > .gwait { position: static; padding: 12px; }
 .gshot.is-zoom .gshot-frame { width: var(--gw); max-width: none; }
 .gshot-frame .gmark { position: absolute; transform: translate(-50%, -50%); z-index: 2; transition: transform .12s; width: clamp(17px, 2.3cqw, 24px); height: clamp(17px, 2.3cqw, 24px); font-size: clamp(11px, 1.3cqw, 14px); } /* 写真が小さいときは丸も少し小さく（重ならない） */
 .gshot-frame .gmark.is-hot { transform: translate(-50%, -50%) scale(1.3); background: #9a3412; }
